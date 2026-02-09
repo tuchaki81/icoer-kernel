@@ -22,6 +22,53 @@ Core definitions:
     dtheta_i/dt = omega_i + (K0/N) * sum_j A_ij * w_ij * sin(theta_j - theta_i)
     w_ij = ((1 + cos(theta_j - theta_i))/2)^N_EXP   (default, nonnegative)
 
+
+
+O código simula a dinâmica de um grande número de osciladores acoplados (modelo inspirado no Kuramoto) em uma rede complexa, com uma modificação importante: o acoplamento entre os osciladores não é fixo, mas depende dinamicamente do quão alinhadas estão suas fases (um "kernel de coerência").Principais etapas que o código executa:Cria uma rede
+Gera uma rede (geralmente scale-free tipo Barabási–Albert, mas pode ser random, small-world ou lattice) com N nós.
+Inicializa osciladores
+Cada nó tem:uma frequência natural (ωᵢ, normalmente com pequena dispersão)
+uma fase inicial θᵢ (aleatória)
+
+Evolui o sistema no tempo (dinâmica principal)
+Usa uma equação modificada do modelo Kuramoto:dθᵢ/dt = ωᵢ + (K₀ / N) × Σⱼ Aᵢⱼ × wᵢⱼ × sin(θⱼ − θᵢ)onde wᵢⱼ é o kernel de coerência:wᵢⱼ = [(1 + cos(θⱼ − θᵢ)) / 2]¹²Esse kernel faz com que:osciladores muito alinhados se acoplem fortemente
+osciladores desalinhados praticamente não se acoplem
+
+Calcula métricas em cada passo  R → parâmetro de ordem global clássico (média das exp(iθ))
+ICOERᵢ → coerência local de cada nó (média vetorial complexa dos vizinhos normalizada pelo grau)
+ρ_field → média de todos os ICOERᵢ (coerência média do "campo")
+
+Executa três fases principais:Fase 1: sincronização inicial a partir de fases aleatórias
+Fase 2: cria dois cenários após sincronização parcial:Memory: mantém as fases da periferia, reseta apenas os hubs
+Reset: randomiza todas as fases
+
+Fase 3 (opcional): remove uma fração grande de nós (aleatórios ou hubs) e continua a simulação
+
+Registra e compara
+A evolução de R e ρ_field nos dois cenários (Memory vs Reset), procurando se há vantagem de manter informação pré-existente (memória da periferia).
+Produz gráficos e salva resultados
+Mostra curvas temporais comparando Memory e Reset, tanto para R quanto para ρ_field.
+
+Objetivo principal do experimentoTestar a hipótese de que:A coerência informacional (ou coerência de campo) é uma propriedade emergente e distribuída do sistema como um todo, e não depende apenas do estado individual dos elementos.
+Mais especificamente, o código busca responder perguntas do tipo:A informação estrutural pré-existente (a coerência que já existia na periferia antes da perturbação) ajuda o sistema a recuperar um estado mais coerente do que partir do zero (reset total)?
+Após perturbações severas (reset de fases ou remoção de nós), a coerência local média (ρ_field) consegue se manter ou se reconstruir de forma robusta?
+O kernel de coerência fortemente não-linear (estilo ε⁻¹²) gera um comportamento qualitativamente diferente do modelo Kuramoto clássico, especialmente em termos de coerência local vs. global?
+
+Em termos conceituais mais amplos (segundo a motivação TGU/ICOER):Demonstrar que existe uma "densidade de coerência de campo" (ρ_field) que se comporta de forma parcialmente independente do substrato físico (nós individuais)
+Mostrar que memória distribuída (preservação parcial de configuração) pode ter vantagens mensuráveis sobre reinicialização completa
+Explorar regimes onde a coerência local permanece alta mesmo quando a coerência global é baixa (regime de clusters coerentes, mas sem sincronia macroscópica)
+
+Resumo em uma fraseO código simula osciladores em rede com acoplamento dependente da coerência (kernel TGU), mede coerência local (ICOER) e de campo (ρ_field), e compara a recuperação após perturbação com e sem memória estrutural pré-existente, com o objetivo de investigar se a coerência é uma propriedade emergente e resiliente do campo informacional distribuído.
+
+
+
+
+
+
+
+
+
+
 Python 3. Dependencies: numpy, networkx, matplotlib.
 ================================================================================
 """
